@@ -539,7 +539,7 @@ releases = Releases(follow_redirects=True)
 
 ### Certificates and proxies
 
-Consumers verify certificates against the operating system's store through [`truststore`](https://github.com/sethmlarson/truststore), so a certificate authority added by an administrator, such as a company or internal one, is trusted without further setup. `SSL_CERT_FILE` or `SSL_CERT_DIR` replace it with a bundle of your own, as in `httpx` and `uv`. Pass `system_certs=False` to use the Mozilla roots bundled with `certifi` instead:
+Consumers verify certificates against the operating system's store through [`truststore`](https://github.com/sethmlarson/truststore), so a certificate authority added by an administrator, such as a company or internal one, is trusted without further setup. `SSL_CERT_FILE` or `SSL_CERT_DIR` replace it with a bundle of your own, as in `httpx` and `uv`. A Linux system without any certificates, such as a slim container without `ca-certificates`, uses the Mozilla roots bundled with `certifi`. Pass `system_certs=False` to use those everywhere:
 
 ```python
 releases = Releases(system_certs=False)
