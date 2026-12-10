@@ -30,6 +30,7 @@ dependencies = [
   "httpx",
   "msgspec",
   "tqdm",
+  "truststore>=0.10",
   "typing-extensions",
 ]
 dynamic = ["version"]

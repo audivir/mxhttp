@@ -537,6 +537,16 @@ Like `httpx`, consumers do not follow `3xx` responses by default, so the default
 releases = Releases(follow_redirects=True)
 ```
 
+### Certificates and proxies
+
+Consumers verify certificates against the operating system's store through [`truststore`](https://github.com/sethmlarson/truststore), so a certificate authority added by an administrator, such as a company or internal one, is trusted without further setup. `SSL_CERT_FILE` or `SSL_CERT_DIR` replace it with a bundle of your own, as in `httpx` and `uv`. Pass `system_certs=False` to use the Mozilla roots bundled with `certifi` instead:
+
+```python
+releases = Releases(system_certs=False)
+```
+
+Proxies come from `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`, as in `httpx`. For a `socks5://` or `socks5h://` proxy, install `httpx[socks]`.
+
 ### Further configuration
 
 The underlying `httpx.Client` or `httpx.AsyncClient` is stored at `.session` to set default headers or other client options after construction.

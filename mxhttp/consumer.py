@@ -43,7 +43,7 @@ class BaseConsumer:
     _base_url: str | None = None
     _class_endpoint_kwargs: ClassVar[ResolvedEndpointKwargs] = {}
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         base_url: str | None = None,
         *,
@@ -51,6 +51,7 @@ class BaseConsumer:
         timeout: float | httpx.Timeout = 5.0,
         auth: httpx.Auth | tuple[str, str] | None = None,
         follow_redirects: bool = False,
+        system_certs: bool = True,
     ) -> None:
         """Initializes the client.
 
@@ -63,15 +64,23 @@ class BaseConsumer:
                 bearer token, or a `(username, password)` tuple for HTTP Basic auth.
             follow_redirects: Whether to follow 3xx responses for every request, including
                 streaming and download endpoints.
+            system_certs: Whether to verify certificates against the operating system's store
+                instead of the Mozilla roots bundled with `certifi`. `SSL_CERT_FILE` and
+                `SSL_CERT_DIR` take precedence over both. Proxies come from `HTTP_PROXY`,
+                `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`, as in `httpx`.
         """
         import httpx
 
+        from mxhttp.tls import resolve_verify
+
         if base_url is not None:
             self._base_url = validate_scheme(base_url)
-        self._session = (
-            httpx.AsyncClient(timeout=timeout, auth=auth, follow_redirects=follow_redirects)
-            if use_async
-            else httpx.Client(timeout=timeout, auth=auth, follow_redirects=follow_redirects)
+        client = httpx.AsyncClient if use_async else httpx.Client
+        self._session = client(
+            timeout=timeout,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            verify=resolve_verify(system_certs=system_certs),
         )
 
     @override
@@ -94,6 +103,7 @@ class SyncConsumer(BaseConsumer):
         auth: httpx.Auth | tuple[str, str] | None = None,
         base_url: str | None = None,
         follow_redirects: bool = False,
+        system_certs: bool = True,
     ) -> None:
         """Initializes the synchronous client."""
         super().__init__(
@@ -102,6 +112,7 @@ class SyncConsumer(BaseConsumer):
             auth=auth,
             base_url=base_url,
             follow_redirects=follow_redirects,
+            system_certs=system_certs,
         )
 
     def __enter__(self) -> Self:
@@ -134,6 +145,7 @@ class AsyncConsumer(BaseConsumer):
         auth: httpx.Auth | tuple[str, str] | None = None,
         base_url: str | None = None,
         follow_redirects: bool = False,
+        system_certs: bool = True,
     ) -> None:
         """Initializes the asynchronous client."""
         super().__init__(
@@ -142,6 +154,7 @@ class AsyncConsumer(BaseConsumer):
             auth=auth,
             base_url=base_url,
             follow_redirects=follow_redirects,
+            system_certs=system_certs,
         )
 
     async def __aenter__(self) -> Self:
